@@ -3429,7 +3429,7 @@ function fightBombMult(level) {
 
 /** HP of the Obelisk at a given level (levels start at 1), base only. */
 function obeliskHp(level) {
-  return 250 * Math.pow(1.70, level - 1);
+  return 240 * Math.pow(1.70, level - 1);
 }
 
 /** HP actually fought at a level, including the Warden multiplier. */
@@ -3439,7 +3439,7 @@ function fightHp(level) {
 }
 
 function obeliskReward(level) {
-  return Math.ceil(0.08 * fightHp(level));
+  return Math.ceil(0.02 * fightHp(level));
 }
 
 function obeliskDust(level, d) {
