@@ -48,21 +48,27 @@ node tools/serve.mjs                     # เปิดเซิร์ฟเว�
 
 ## ผลจำลองสมดุลล่าสุด (seed คงที่, บอท heuristic)
 
+ค่าเริ่มต้นรัน 3 seed (median; ช่วงในวงเล็บเหลี่ยมคือ min–max):
+
 | เวลา | Casual | Speedrun |
 |---|---|---|
-| 15 นาที | Obelisk 7 (Iron Galleries), prestige 0 | Obelisk 9 (Iron Galleries), prestige 0 |
-| 60 นาที | Obelisk 19 (Gold Vault), prestige 3 | Obelisk 24 (Obsidian Fissure), prestige 8 |
-| 6 ชั่วโมง | Obelisk 34 (Crystal Sanctum), prestige 19 | Obelisk 60 (Obelisk Heart) ที่ ~5 ชม. 51 น., prestige 44 |
+| 15 นาที | Obelisk 7 (Iron Galleries) [7–7], prestige 0, forges 0 | Obelisk 9 (Iron Galleries) [9–9], prestige 0, forges 0 |
+| 60 นาที | Obelisk 19 (Gold Vault) [19–19], prestige 3 | median 24 [19–24] (Obsidian Fissure), prestige 7, 7 seeds พบ 2 seed ถึง 29 |
+| 6 ชั่วโมง | Obelisk 44 (Void Margin) [44–44], prestige 12, wardens 66 | Obelisk 59 (Obelisk Heart) [59–59], prestige 46, wardens 399 — ยังไม่ชนะ Obelisk 60 ภายใน 6 ชม. |
 
-หมายเหตุ: ตัวเลขนี้เป็นผลของบอทใน simulator ไม่ใช่การรับประกันเวลาของผู้เล่นจริง และ casual 60 นาทีเกินเป้าที่วางไว้ 1 ระดับ
+หมายเหตุ: ตัวเลขนี้เป็นผลของบอท heuristic แบบ deterministic ใน simulator ไม่ใช่การรับประกันเวลาของผู้เล่นจริง — casual 60 นาทีเกินเป้าที่วางไว้ 1 ระดับ, speedrun 60 นาทีมี 2/7 seed เกินเป้าบน (29 vs 26) — เทียบ 7 seeds: casual 60m = [19,19,19,19,19,19,18] median 19; speedrun 15m = [9,8,9,9,8,9,8]; speedrun 60m = [19,24,24,29,24,29,24]
 
 ## การปรับสมดุลจากสเปกเดิม (หลังทำ sim)
 
-- `obeliskHp` ใช้ 250 × 1.70^(L-1) และรางวัลชนะใช้ 0.08 × fightHp เพื่อให้การขุดมีน้ำหนักและไม่ข้ามชั้นเร็วเกิน
+- `obeliskHp` ใช้ 240 × 1.70^(L-1) และรางวัลชนะใช้ 0.02 × fightHp (ลดจาก 250 และ 0.08 หลัง normalize shard + order เป้าใหม่ + บอทเลิก forge อัตโนมัติ ทำให้ speedrun 60 นาทีเคยไปถึง median 29)
+- `shardGain` normalize ด้วย base ore value ของชั้นปัจจุบัน: `2.2 × sqrt(runIngots / (1000 × baseValue)) × shardMult` (ยังคืน 0 ถ้า bestLevel < 5)
+- `relicChance` ปกติ 0.16 + 0.003×L (cap ฐาน 0.3, บวก bonus แล้ว cap 0.5), Warden = 1
+- Order targets: taps 10 + min(20, 2×o), fights 2 + floor(o/4), bombs 4 + floor(o/3), lootbugs 1 + floor(o/12), wardens 1 + floor(o/10), ore/smelt เดิม; reward ingots = 7 วินาทีของรายได้ (min 25), dust = floor(1 + bestLevel/12)
 - อัปเกรด Assay ใช้ base 50,000 growth 1.8 (ผล +10% ต่อเลเวล) เพราะราคาเดิมถูกเกินจนรายได้พุ่งหลายชั้นในไม่กี่นาที
-- Order reward: ingots = 7 วินาทีของรายได้, dust = floor(1 + bestLevel/12)
-- Warden dust ×1.75 และ Lootbug ให้ ingots 18 วินาทีของรายได้
-- ค่าอื่น (ตาราง 12 ชั้น, mastery, perk/star/pet/relic, forge cost, relicChance, shardGain) คงตามสเปก `design/v2-plan.md`
+- Warden dust ×1.75, Lootbug ให้ ingots 18 วินาทีของรายได้ (min 25)
+- บอทจำลองไม่ forge อัตโนมัติ (forges = 0 ทุก run) และ `claimOrder`/`forgeRelic` คง signature เดิมให้ UI เรียกซ้ำ/ยืนยันก่อน forge
+- ค่าอื่น (ตาราง 12 ชั้น, mastery, perk/star/pet/relic, forge cost, order targets) คงตามสเปก `design/v2-plan.md`
+- ความเสี่ยงที่ยังเปิดอยู่: `shardGain` ยังจ่ายพุ่งเป็นหลักล้านที่ชั้นสูง (~L44/L54) เพราะ runIngots โตจาก upgrade/relic/perk เร็วกว่า base oreValue ของชั้นเดียว — ควรพิจารณา soft cap รอบถัดไป
 
 ## โครงสร้างไฟล์
 
