@@ -2571,7 +2571,7 @@ input[type="checkbox"]:disabled { cursor: not-allowed; opacity: .5; }
 
   /* touch targets >= 44px on mobile widths */
   .btn { min-height: 44px; padding: 10px 15px; }
-  .btn.small { min-height: 44px; padding: 8px 12px; font-size: 12.5px; }
+  .btn.small { min-height: 44px; min-width: 44px; padding: 8px 12px; font-size: 12.5px; }
   .tab { min-height: 44px; padding: 10px 13px; }
   .sheet-item { min-height: 50px; }
 
@@ -2678,6 +2678,22 @@ input[type="checkbox"]:disabled { cursor: not-allowed; opacity: .5; }
   .mnav-btn { min-height: 52px; }
   .mnav-label { font-size: 10px; }
   .sheet-item { min-height: 48px; }
+}
+
+/* short landscape phones: fit all 8 More-sheet items without scrolling */
+@media (orientation: landscape) and (max-height: 480px) and (max-width: 959.98px) {
+  .sheet-panel {
+    max-height: calc(100vh - 8px);
+    padding-top: 6px;
+    padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  }
+  .sheet-panel::before { display: none; }
+  .sheet-head { margin-bottom: 5px; }
+  .sheet-head h2,
+  .sheet-head h3 { font-size: 15px; }
+  .sheet-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .sheet-item { min-height: 44px; padding: 6px 8px; gap: 5px; font-size: 11.5px; }
+  .sheet-item .mnav-ico { font-size: 16px; }
 }
 
 /* ==========================================================================
@@ -3880,7 +3896,6 @@ function claimOrder(state, slot) {
   const d = derive(state);
   const reward = orderReward(state, d);
   state.res.ingots += reward.ingots;
-  state.stats.totalIngots += reward.ingots;
   state.res.dust += reward.dust;
   state.perm.ordersDone = (state.perm.ordersDone || 0) + 1;
 
@@ -5130,7 +5145,7 @@ function viewObelisk(state, d, ui, now) {
             <span class="chip">🛡 HP x${fmt(s.warden.hpMult, 2)}</span>
             <span class="chip">💥 Quake x${fmt(s.warden.bombMult, 2)}</span>
             <span class="chip">◆ Guaranteed relic</span>
-            <span class="chip">★ Dust x2.5</span>
+            <span class="chip">★ Dust x1.75</span>
           </div>
         </div>`
       : '';
@@ -5563,7 +5578,7 @@ ensureOrders(state);
 const offline = applyOffline(state, Date.now());
 if (offline && offline.ingots > 0) {
   const cap = offline.capped ? ` (capped at ${offline.hours}h)` : '';
-  toast(`Away ${fmtTime(offline.secs)}: +${fmt(offline.ingots)} ingots${cap}`, 'gold', 9000);
+  toast(`Away ${fmtTime(offline.secs)}: +${fmt(offline.ingots)} ingots${cap}`, 'gold', 14000);
   saveGame(state);
 }
 
